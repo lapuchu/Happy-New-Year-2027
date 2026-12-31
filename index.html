@@ -98,7 +98,7 @@ function rockets(){
   let lit = 0;
   stage.querySelectorAll(".rocket").forEach((r,i) => r.onclick = () => {
     r.onclick = null; r.classList.add("fly");
-    setTimeout(() => { burst(); burst(); stage.querySelector("#w").textContent = WISHES[i]; if(++lit===WISHES.length) nextButton("Next",promises) },800);
+    setTimeout(() => { burst(); burst(); stage.querySelector("#w").textContent = WISHES[i]; if(++lit===WISHES.length) nextButton("Next",() => promises()) },800);
   });
 }
 function promises(i=0){
