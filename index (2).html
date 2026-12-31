@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy New Year, my love</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 75%,#4650d8,#14206b 50%,#050a2a);color:#fff;font:300 1.1rem/1.7 Outfit,sans-serif;text-align:center}
+canvas,.lantern{position:fixed;pointer-events:none}
+canvas{inset:0}
+#stage{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.4rem;padding:1.5rem;overflow:auto;animation:in 1s}
+h1{font:600 2.3rem/1.2 Outfit,sans-serif}
+em{display:block;font:italic 1.3em "Instrument Serif",serif;color:#ffe6ad}
+button{font:600 1rem Outfit,sans-serif;border:0;border-radius:2rem;padding:.8rem 1.6rem;background:#ffe6ad;color:#14206b;cursor:pointer}
+.row{display:flex;gap:2.2rem;align-items:flex-end;height:11rem}
+.rocket{width:2.4rem;height:6rem;padding:0;border-radius:50% 50% 6px 6px/35% 35% 6px 6px;background:repeating-linear-gradient(45deg,#ff8fb1 0 8px,#fff 8px 16px);position:relative}
+.rocket:after{content:"";position:absolute;top:100%;left:45%;width:4px;height:4rem;background:#ffe6ad}
+.fly{animation:fly .8s ease-in forwards}
+.card{background:#fff;color:#14206b;padding:.8rem .8rem 1rem;border-radius:4px;transform:rotate(3deg);max-width:17rem}
+.card img{display:block;width:15rem;max-width:100%;height:18rem;object-fit:cover;background:#dfe2ff}
+.lantern{width:14px;height:19px;border-radius:5px;background:#ffc56b;box-shadow:0 0 14px #ff9d3b;bottom:-30px;animation:up linear infinite}
+.glasses{font-size:6rem;animation:in 1.5s}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@keyframes up{to{transform:translateY(-110vh)}}
+@keyframes fly{to{transform:translateY(-80vh);opacity:0}}
+@media(prefers-reduced-motion:reduce){.lantern{display:none}}
+</style>
+</head>
+<body>
+<canvas></canvas>
+<main id="stage" aria-live="polite"></main>
+<script>
+// ✏️ EDIT THESE
+const NAME = "my love";
+const LETTER = "Thank you for making 2026 so happy. Loving you is my favourite thing in the world. In 2027 I just want more of us: same love, more memories.";
+const WISHES = ["Good health and happy days","Every dream come true","So much more of us"];
+const PROMISES = ["I’ll stay by your side, always.","I’ll listen, even to the long stories.","I’ll make you laugh on the hard days."];
+const PHOTOS = ["photo1.jpg","photo2.jpg","photo3.jpg"]; // upload these next to index.html
+const ENDING = "Every wish I made tonight led back to you.";
+
+const midnight = new Date(2027,0,1), stage = document.getElementById("stage");
+let timer;
+function show(html){
+  clearInterval(timer);
+  stage.style.animation = "none"; stage.offsetWidth; stage.style.animation = "";
+  stage.innerHTML = html;
+}
+const on = (sel,fn) => stage.querySelector(sel).onclick = fn;
+const nextButton = (label,fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = fn; stage.append(b) };
+
+for(let i=0;i<14;i++){
+  const l = document.createElement("i"); l.className = "lantern";
+  l.style.cssText = `left:${Math.random()*100}%;animation-duration:${12+Math.random()*14}s;animation-delay:-${Math.random()*20}s`;
+  document.body.append(l);
+}
+
+const c = document.querySelector("canvas"), g = c.getContext("2d");
+const size = () => { c.width = innerWidth; c.height = innerHeight };
+size(); addEventListener("resize",size);
+const stars = Array.from({length:90},() => [Math.random(),Math.random(),Math.random()*6]);
+let bits = [];
+function burst(x = Math.random()*innerWidth, y = Math.random()*innerHeight*.5){
+  const hue = Math.random()*360;
+  for(let i=0;i<50;i++){ const a = i/50*6.283, v = 1+Math.random()*3; bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:70,hue}) }
+}
+(function draw(t=0){
+  g.clearRect(0,0,c.width,c.height);
+  g.fillStyle = "#fff";
+  for(const [x,y,p] of stars){ g.globalAlpha = .5+.5*Math.sin(t/600+p); g.fillRect(x*c.width,y*c.height,2,2) }
+  bits = bits.filter(b => b.life-- > 0);
+  for(const b of bits){ b.x+=b.vx; b.y+=b.vy; b.vy+=.03; g.globalAlpha = b.life/70; g.fillStyle = `hsl(${b.hue},90%,75%)`; g.fillRect(b.x,b.y,3,3) }
+  requestAnimationFrame(draw);
+})();
+
+function gate(){
+  show(`<h1>Something sweet<em>is waiting for you</em></h1><h1 id="clock"></h1><p id="msg">Good things take a little time ✨</p>`);
+  const tick = () => {
+    const s = Math.ceil((midnight-Date.now())/1000);
+    if(s<=0) return location.reload();
+    stage.querySelector("#clock").textContent = [s/3600,s%3600/60,s%60].map(n => String(Math.floor(n)).padStart(2,"0")).join(" : ");
+  };
+  tick(); timer = setInterval(tick,250);
+  stage.onclick = () => { stage.querySelector("#msg").textContent = "Not yet, love… wait for the countdown 💕"; burst() };
+}
+function hello(){
+  show(`<h1>Happy New Year,<em>${NAME}</em></h1>`);
+  burst(); burst(); nextButton("Open your surprise",note);
+}
+function note(){
+  show(`<h1>A note for you</h1><p></p>`);
+  const p = stage.querySelector("p"); let i = 0;
+  timer = setInterval(() => { p.textContent = LETTER.slice(0,++i); if(i>=LETTER.length){ clearInterval(timer); nextButton("Light the rockets",rockets) } },35);
+}
+function rockets(){
+  show(`<h1 id="w">Tap each rocket</h1><div class="row">${WISHES.map(() => `<button class="rocket" aria-label="Light rocket"></button>`).join("")}</div>`);
+  let lit = 0;
+  stage.querySelectorAll(".rocket").forEach((r,i) => r.onclick = () => {
+    r.onclick = null; r.classList.add("fly");
+    setTimeout(() => { burst(); burst(); stage.querySelector("#w").textContent = WISHES[i]; if(++lit===WISHES.length) nextButton("Next",promises) },800);
+  });
+}
+function promises(i=0){
+  show(`<h1>What I promise you<em>in 2027</em></h1><div class="card">${PROMISES[i]}</div>`);
+  nextButton(i+1<PROMISES.length ? "One more" : "Raise a toast", () => i+1<PROMISES.length ? promises(i+1) : toast());
+}
+function toast(){
+  show(`<h1>My first toast of 2027<em>is to you, ${NAME}</em></h1><div class="glasses">🥂</div>`);
+  burst(); nextButton("See our memories",() => photo(0));
+}
+function photo(i){
+  show(`<h1>More of these<em>in 2027</em></h1><div class="card"><img src="${PHOTOS[i]}" alt="Our memory"></div>`);
+  nextButton(i+1<PHOTOS.length ? "Next photo" : "One last thing", () => i+1<PHOTOS.length ? photo(i+1) : end());
+}
+function end(){
+  show(`<h1><em>${ENDING}</em></h1>`);
+  for(let i=0;i<7;i++) setTimeout(burst,i*400);
+  nextButton("Watch again",hello);
+}
+Date.now()<midnight && !location.search.includes("preview") ? gate() : hello();
+</script>
+</body>
+</html>
